@@ -1,0 +1,120 @@
+{
+  "id": "yaplakal-variant-2324",
+  "version": "2.0",
+  "name": "Yaplakal variant 2324",
+  "url": "http://www.yaplakal.com/",
+  "tests": [
+    {
+      "id": "uc01-main-page",
+      "name": "UC-01 Главная страница",
+      "commands": [
+        {
+          "id": "open",
+          "comment": "Открыть главную",
+          "command": "open",
+          "target": "http://www.yaplakal.com/",
+          "value": ""
+        },
+        {
+          "id": "assert-title",
+          "comment": "Проверка заголовка окна",
+          "command": "assertTitle",
+          "target": "regexp:.*[Яя]п.*",
+          "value": ""
+        },
+        {
+          "id": "wait-headings",
+          "comment": "XPath: заголовки новостей",
+          "command": "waitForElementPresent",
+          "target": "xpath=//h2[.//a or normalize-space(.)!='']",
+          "value": "30000"
+        }
+      ]
+    },
+    {
+      "id": "uc02-search",
+      "name": "UC-02 Поиск",
+      "commands": [
+        {
+          "id": "open2",
+          "command": "open",
+          "target": "http://www.yaplakal.com/",
+          "value": ""
+        },
+        {
+          "id": "type-search",
+          "comment": "Поле поиска без ID",
+          "command": "type",
+          "target": "xpath=//input[@type='search' or @type='text'][ancestor::form[contains(translate(@action,'SEARCH','search'),'search')] or contains(translate(@placeholder,'НАЙТИ','найти'),'найти')]",
+          "value": "гусь"
+        },
+        {
+          "id": "submit-search",
+          "command": "click",
+          "target": "xpath=//button[@type='submit'] | //input[@type='submit']",
+          "value": ""
+        },
+        {
+          "id": "wait-results",
+          "command": "waitForElementPresent",
+          "target": "xpath=//body",
+          "value": "30000"
+        }
+      ]
+    },
+    {
+      "id": "uc03-open-topic",
+      "name": "UC-03 Открыть новость",
+      "commands": [
+        {
+          "id": "open3",
+          "command": "open",
+          "target": "http://www.yaplakal.com/",
+          "value": ""
+        },
+        {
+          "id": "click-first-news",
+          "command": "click",
+          "target": "xpath=(//h2//a[contains(@href,'/')])[1]",
+          "value": ""
+        },
+        {
+          "id": "wait-topic",
+          "command": "waitForElementPresent",
+          "target": "xpath=//body",
+          "value": "30000"
+        }
+      ]
+    },
+    {
+      "id": "uc04-active-topics",
+      "name": "UC-04 Активные темы",
+      "commands": [
+        {
+          "id": "open4",
+          "command": "open",
+          "target": "http://www.yaplakal.com/",
+          "value": ""
+        },
+        {
+          "id": "scroll-active",
+          "command": "waitForElementPresent",
+          "target": "xpath=//*[contains(normalize-space(.), 'Активные темы')]",
+          "value": "30000"
+        }
+      ]
+    }
+  ],
+  "suites": [
+    {
+      "id": "suite-all",
+      "name": "Все UC",
+      "persistSession": false,
+      "parallel": false,
+      "timeout": 300,
+      "tests": ["uc01-main-page", "uc02-search", "uc03-open-topic", "uc04-active-topics"]
+    }
+  ],
+  "urls": ["http://www.yaplakal.com/"],
+  "plugins": []
+}
