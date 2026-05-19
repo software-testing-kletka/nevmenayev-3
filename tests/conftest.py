@@ -1,5 +1,3 @@
-"""Общая конфигурация pytest и фикстуры WebDriver (Firefox / Chrome)."""
-
 import os
 from datetime import datetime
 
@@ -13,8 +11,8 @@ from webdriver_manager.chrome import ChromeDriverManager
 from webdriver_manager.firefox import GeckoDriverManager
 
 BASE_URL = os.environ.get("YAPLAKAL_URL", "http://www.yaplakal.com/")
-IMPLICIT_WAIT = int(os.environ.get("SELENIUM_IMPLICIT_WAIT", "10"))
-PAGE_LOAD_TIMEOUT = int(os.environ.get("SELENIUM_PAGE_LOAD_TIMEOUT", "60"))
+TIMEOUT = 30
+PAGE_LOAD = 60
 
 
 def pytest_addoption(parser):
@@ -23,7 +21,6 @@ def pytest_addoption(parser):
         action="store",
         default=os.environ.get("BROWSER", "chrome"),
         choices=["chrome", "firefox"],
-        help="Браузер для прогона: chrome или firefox",
     )
 
 
@@ -35,23 +32,21 @@ def browser_name(pytestconfig):
 @pytest.fixture
 def driver(browser_name):
     if browser_name == "firefox":
-        options = FirefoxOptions()
-        options.set_preference("dom.webdriver.enabled", True)
-        options.set_preference("useAutomationExtension", False)
-        service = FirefoxService(GeckoDriverManager().install())
-        browser = webdriver.Firefox(service=service, options=options)
+        opts = FirefoxOptions()
+        svc = FirefoxService(GeckoDriverManager().install())
+        d = webdriver.Firefox(service=svc, options=opts)
     else:
-        options = ChromeOptions()
-        options.add_argument("--disable-blink-features=AutomationControlled")
-        options.add_argument("--start-maximized")
-        options.add_experimental_option("excludeSwitches", ["enable-automation"])
-        service = ChromeService(ChromeDriverManager().install())
-        browser = webdriver.Chrome(service=service, options=options)
+        opts = ChromeOptions()
+        opts.add_argument("--disable-blink-features=AutomationControlled")
+        opts.add_argument("--start-maximized")
+        opts.add_experimental_option("excludeSwitches", ["enable-automation"])
+        svc = ChromeService(ChromeDriverManager().install())
+        d = webdriver.Chrome(service=svc, options=opts)
 
-    browser.implicitly_wait(IMPLICIT_WAIT)
-    browser.set_page_load_timeout(PAGE_LOAD_TIMEOUT)
-    yield browser
-    browser.quit()
+    d.implicitly_wait(10)
+    d.set_page_load_timeout(PAGE_LOAD)
+    yield d
+    d.quit()
 
 
 @pytest.fixture
@@ -60,13 +55,16 @@ def base_url():
 
 
 def pytest_html_report_title(report):
-    report.title = "ЯПлакалъ — отчёт Selenium (вариант 2324)"
+    report.title = "ЯПлакалъ — Selenium, вариант 2324"
 
 
 def pytest_configure(config):
-    if not config.option.htmlpath:
-        ts = datetime.now().strftime("%Y%m%d_%H%M%S")
-        browser = config.getoption("--browser")
-        config.option.htmlpath = os.path.join(
-            "results", f"report_{browser}_{ts}.html"
-        )
+    try:
+        if not getattr(config.option, "htmlpath", None):
+            ts = datetime.now().strftime("%Y%m%d_%H%M%S")
+            browser = getattr(config.option, "browser", "chrome") or "chrome"
+            config.option.htmlpath = os.path.join(
+                "results", f"report_{browser}_{ts}.html"
+            )
+    except Exception:
+        pass
